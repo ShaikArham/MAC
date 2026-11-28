@@ -94,3 +94,21 @@ macDiscovery=function(name,s){
  }
 };
 if(currentSnapshot&&['Business overview','Process mapping','System mapping'].includes(document.querySelector('#heading').textContent))macDiscovery(document.querySelector('#heading').textContent,currentSnapshot);
+
+/* Explicit drill-through links from discovery to existing workspaces. */
+const discoveryExpanded=macDiscovery;
+macDiscovery=function(name,s){
+ discoveryExpanded(name,s);
+ const targets=[
+ [/customer|\bcrm\b/i,'Customers'],[/supplier|procurement|purchas|replenish/i,'Suppliers'],[/warehouse|stock|inventory|fulfil/i,'Inventory'],[/logistics|dispatch|delivery|sales|\border\b|orders/i,'Sales orders'],[/finance|accounting|invoice|payment|collection|cash/i,'Finance'],[/product/i,'Products'],[/management|command centre|reporting|analytics/i,'Command Centre'],[/validation|rejected|integrity/i,'Data quality'],[/integration|ingestion|python|\bETL\b/i,'ETL pipelines'],[/source system|source domain|CSV/i,'Connected systems'],[/sqlite|relational|reconcil/i,'Reconciliation'],[/exception/i,'Exceptions'],[/operational workspaces/i,'Command Centre']];
+ const resolve=t=>targets.find(([re])=>re.test(t))?.[1];
+ const link=(label,target)=>{const b=macButton(label,()=>macNavigate(target,'all'));b.type='button';b.className='discovery-drill';b.title='Open '+target;b.setAttribute('aria-label',label+' — open '+target);return b};
+ for(const el of view.querySelectorAll('.discovery-final-tile,.discovery-final-flow>div,.discovery-final-relations>div')){
+ const heading=el.querySelector('strong');if(!heading)continue;const label=heading.textContent;
+ if(/MAC Copilot/i.test(label)){const b=macButton(label,()=>{if(companyRail.hidden)setCompanyRail(true);if(assistantPanel.classList.contains('hidden'))copilotToggle.click()});b.type='button';b.className='discovery-drill';heading.replaceChildren(b);continue}
+ const target=resolve(label)||resolve(el.textContent);if(target){heading.replaceChildren(link(label,target));el.classList.add('discovery-linked');el.addEventListener('click',e=>{if(!e.target.closest('button,a'))macNavigate(target,'all')})}
+ }
+ for(const cell of view.querySelectorAll('.discovery-final tbody td')){const label=cell.textContent;const target=resolve(label);if(target)cell.replaceChildren(link(label,target))}
+};
+railStyle.textContent+='\n.discovery-drill{color:#5ee3c3!important;background:transparent!important;border:0!important;padding:0!important;text-align:left;white-space:normal;line-height:1.45;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.discovery-drill:after{content:" ↗";font-size:.85em}.discovery-linked{cursor:pointer}.discovery-linked:hover{border-color:#5ee3c3}.discovery-drill:focus-visible{outline:2px solid #5ee3c3;outline-offset:3px}';
+if(currentSnapshot&&['Business overview','Process mapping','System mapping'].includes(document.querySelector('#heading').textContent))macDiscovery(document.querySelector('#heading').textContent,currentSnapshot);
