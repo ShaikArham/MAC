@@ -46,3 +46,5 @@ jobs:
           path: screenshots/
 
 # Repeat acceptance with scoped Finance selector.
+
+# Acceptance for Consulting.ie right sidebar and Finance presentation refinements.
