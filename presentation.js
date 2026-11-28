@@ -35,3 +35,7 @@ const assistantPanel=document.querySelector('#assistant');const copilotToggle=do
 
 /* Remove legacy shortcuts even when workspace rendering refreshes insights. */
 assistantPanel.querySelectorAll('[data-question]').forEach(b=>b.remove());
+
+/* Responsive in-page rail: never navigate when opening the assistant. */
+railStyle.textContent+='\n@media(min-width:1101px){#consulting-rail{position:sticky;top:0;align-self:start;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}}@media(max-width:1100px){#consulting-rail{position:static;max-height:none;overflow:visible;grid-row:auto}}';
+for(const b of [copilotToggle,railToggle]){b.type='button';b.onclick=e=>{e.preventDefault();e.stopPropagation();const open=assistantPanel.classList.toggle('hidden')===false;document.body.classList.toggle('no-copilot',!open);for(const t of [copilotToggle,railToggle])t.setAttribute('aria-expanded',String(open));if(open)assistantPanel.scrollIntoView({block:'nearest',behavior:'smooth'})}};
