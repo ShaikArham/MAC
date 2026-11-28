@@ -42,3 +42,36 @@ for(const b of [copilotToggle,railToggle]){b.type='button';b.onclick=e=>{e.preve
 
 /* Optional company rail, closed by default. */
 const sidebarToggle=macButton('☰',()=>setCompanyRail(companyRail.hidden));sidebarToggle.id='company-sidebar-toggle';sidebarToggle.type='button';sidebarToggle.setAttribute('aria-controls','consulting-rail');sidebarToggle.setAttribute('aria-label','Toggle right sidebar');sidebarToggle.title='Toggle right sidebar';const headerActions=macEl('div');headerActions.style.cssText='display:flex;align-items:center;gap:8px;margin-left:auto';copilotToggle.before(headerActions);headerActions.append(copilotToggle,sidebarToggle);sidebarToggle.style.cssText='font-size:20px;line-height:1;padding:9px 12px';function setCompanyRail(open){companyRail.hidden=!open;document.body.classList.toggle('company-rail-closed',!open);sidebarToggle.setAttribute('aria-expanded',String(open));if(open&&innerWidth<=1100)companyRail.scrollIntoView({block:'start',behavior:'smooth'})}const previousCopilotClick=copilotToggle.onclick;copilotToggle.onclick=e=>{if(companyRail.hidden)setCompanyRail(true);previousCopilotClick(e)};setCompanyRail(false);railStyle.textContent+='\n#consulting-rail[hidden]{display:none!important}@media(min-width:1101px){body.company-rail-closed,body.company-rail-closed.no-copilot{grid-template-columns:220px minmax(0,1fr)}}';
+
+/* Three distinct consulting discovery pages; no duplicated legacy panels. */
+macDiscovery=function(name,s){
+ const m=s.summary,c=m.entity_counts,n=v=>Number(v).toLocaleString('en-IE');
+ view.replaceChildren();
+ const panel=(title,desc)=>{const a=macEl('article');a.className='present-panel discovery-final';a.append(macEl('h3',title),macEl('p',desc));view.append(a);return a};
+ const tiles=(a,items)=>{const g=macEl('div');g.className='discovery-final-grid';for(const [t,d] of items){const b=macEl('div');b.className='discovery-final-tile';b.append(macEl('strong',t),macEl('small',d));g.append(b)}a.append(g)};
+ const flow=(a,items)=>{const g=macEl('div');g.className='discovery-final-flow';for(const [t,d] of items){const b=macEl('div');b.append(macEl('strong',t),macEl('small',d));g.append(b)}a.append(g)};
+ if(name==='Business overview'){
+ const a=panel('Meet Horizon Supplies','Fictional Irish building materials and trade supplies distributor · 2025 historical scenario.');
+ tiles(a,[[n(c.orders),'Sales orders'],[n(c.customers),'Customers'],[n(c.suppliers),'Suppliers'],[n(c.products),'Products'],[n(s.operations.warehouse_stats.length),'Warehouses'],['2025','Reporting year']]);
+ const b=panel('Business operating model','From sourcing materials to serving trade customers.');
+ flow(b,[['Suppliers','Procurement'],['Warehouses','Storage and distribution'],['Customers','Trade sales and delivery']]);tiles(b,[['Finance & management','Financial oversight and business decisions']]);
+ const d=panel('Business challenges','Illustrative client requirements, not measured production incidents.');
+ tiles(d,[['Fragmented information','Separate departmental records'],['Manual reconciliation','Time spent comparing records'],['Limited visibility','Difficult cross-department investigations'],['Disconnected reporting','No consistent management view']]);d.append(macEl('p','Objective: one trusted view of business operations.'));
+ }else if(name==='Process mapping'){
+ const a=panel('Order-to-cash lifecycle','Conceptual business process · responsibilities and decision points.');
+ flow(a,[['01 · Sales','Receive customer order and create sales order'],['02 · Warehouse','Check stock availability']]);
+ const branch=macEl('div');branch.className='discovery-final-branch';tiles(branch,[['Available → fulfil','Pick and pack products'],['Shortage → procurement','Replenish or review fulfilment']]);a.append(branch);
+ flow(a,[['03 · Logistics','Dispatch goods and record delivery'],['04 · Finance','Generate invoice'],['05 · Finance','Receive and allocate payment']]);
+ const b=panel('Operational controls','Illustrative risks and corresponding investigation points.');
+ tiles(b,[['Stock shortage','Review availability before fulfilment'],['Delivery exception','Compare order and dispatch evidence'],['Invoice mismatch','Reconcile transaction and billing records'],['Outstanding payment','Review collections and balances']]);
+ }else if(name==='System mapping'){
+ const a=panel('Enterprise integration architecture','Conceptual source systems; the demonstration uses historical CSV exports, not live connectors.');
+ tiles(a,[['CRM','Customer records'],['Sales / ERP','Orders and products'],['Warehouse','Stock and dispatch'],['Accounting','Invoices and payments']]);
+ flow(a,[['Integration layer','Python extraction and validation'],['Unified data layer','SQLite relational storage'],['Application layer','Validated JSON exports']]);
+ tiles(a,[['Command Centre','Management analytics'],['Operational workspaces','Record investigation'],['MAC Copilot','Read-only data-grounded answers']]);
+ const b=panel('Transaction relationships','Shared identifiers provide traceability across records.');
+ const diagram=macEl('div');diagram.className='discovery-final-relations';for(const [t,d] of [['Customer','customer_id'],['Sales order','order_id'],['Order lines','order_id · product_id'],['Dispatch','order_id'],['Invoice','order_id · invoice_id'],['Payment','invoice_id']]){const e=macEl('div');e.append(macEl('strong',t),macEl('small',d));diagram.append(e)}b.append(diagram);b.append(macEl('p','Customer → orders (1:N) · order → lines (1:N) · order → dispatch and invoice · invoice → payments (1:N).'));
+ }
+};
+railStyle.textContent+='\n.discovery-final h3{font-size:clamp(18px,2vw,24px);margin-bottom:8px}.discovery-final-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin:16px 0}.discovery-final-tile,.discovery-final-flow>div,.discovery-final-relations>div{border:1px solid #365567;border-radius:9px;padding:14px;background:#132b36;min-width:0}.discovery-final strong{display:block;color:#e5edf7;font-size:16px}.discovery-final small{display:block;font-size:12px;letter-spacing:0;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}.discovery-final-flow{display:flex;flex-direction:column;gap:22px;margin:16px 0}.discovery-final-flow>div{position:relative;text-align:center;border-color:#398b80}.discovery-final-flow>div:not(:last-child):after{content:"↓";position:absolute;bottom:-22px;left:50%;color:#5ee3c3}.discovery-final-branch .discovery-final-tile:last-child{border-color:#bd9650}.discovery-final-relations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}@media(max-width:650px){.discovery-final-relations{grid-template-columns:repeat(2,minmax(0,1fr))}}';
+if(currentSnapshot&&['Business overview','Process mapping','System mapping'].includes(document.querySelector('#heading').textContent))macDiscovery(document.querySelector('#heading').textContent,currentSnapshot);
